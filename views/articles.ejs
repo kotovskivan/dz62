@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title || 'Статті' %></title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/public/css/desktop.css">
+  <link rel="stylesheet" href="/public/css/mobile.css" media="(max-width: 767px)">
+  <% if (theme === "dark") { %>
+  <link rel="stylesheet" href="/public/css/dark.css">
+  <% } %>
+</head>
+<body class="ui">
+<header class="classy-header">
+  <div class="classy-header__inner">
+    <a class="classy-header__brand" href="/"><img src="/public/img/logo.svg" alt="UA‑Motors" width="120" height="28"></a>
+    <nav class="classy-header__nav">
+      <div class="header-tools">
+        <span class="badge">Тема: <%= theme %></span>
+        <a class="header-link" href="/theme/light">Світла</a>
+        <a class="header-link" href="/theme/dark">Темна</a>
+        <% if (isAuth) { %>
+          <span class="badge is-ok">JWT: увійшли</span>
+          <a class="header-link" href="/profile">Профіль</a>
+          <a class="header-link" href="/logout">Вийти</a>
+        <% } else { %>
+          <span class="badge is-warn">JWT: гість</span>
+        <% } %>
+      </div>
+      <a class="classy-header__link" href="/users">Користувачі (PUG)</a>
+      <a class="classy-header__link is-active" href="/articles">Статті (EJS)</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <h1 class="h1">Статті</h1>
+  <section class="auth-panel">
+    <form id="authForm">
+      <input type="text" name="username" placeholder="Ваш нікнейм" required>
+      <button type="button" id="btnLogin" class="btn">Увійти (JWT)</button>
+      <button type="button" id="btnRegister" class="btn btn--ghost">Реєстрація</button>
+      <a class="btn btn--ghost" href="/protected" target="_blank">Перевірити /protected</a>
+    </form>
+    <p id="authMsg" class="muted"></p>
+  </section>
+  <ul class="cards grid">
+    <% articles.forEach(function(a){ var author=users.find(u=>u.id===a.authorId); %>
+      <li class="card">
+        <a class="card__media" href="/articles/<%= a.slug %>">
+          <img src="<%= a.cover %>" alt="<%= a.title %>" width="320" height="180">
+        </a>
+        <div class="card__body">
+          <h3 class="card__title"><a href="/articles/<%= a.slug %>"><%= a.title %></a></h3>
+          <p class="card__meta"><%= a.date %> · <a href="/users/<%= author.id %>"><%= author.name %></a></p>
+          <p class="card__text"><%= a.excerpt %></p>
+          <div class="tags">
+            <% a.tags.forEach(function(t){ %><span class="tag"><%= t %></span><% }) %>
+          </div>
+          <p class="card__actions">
+            <a class="btn" href="/articles/<%= a.slug %>">Читати</a>
+            <a class="btn btn--ghost" href="/users/<%= author.id %>">Автор</a>
+          </p>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+</main>
+<footer class="footer"><p class="footer__p">© <%= new Date().getFullYear() %> UA‑Motors</p></footer>
+<script>
+const f=document.getElementById("authForm");
+const msg=document.getElementById("authMsg");
+async function send(path){
+  const username=f.username.value.trim();
+  if(!username){msg.textContent="Введіть нікнейм";return}
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username})});
+  const j=await r.json();
+  msg.textContent=j.message||JSON.stringify(j);
+  setTimeout(()=>location.reload(),500);
+}
+document.getElementById("btnLogin").onclick=()=>send("/login");
+document.getElementById("btnRegister").onclick=()=>send("/register");
+</script>
+</body>
+</html>
